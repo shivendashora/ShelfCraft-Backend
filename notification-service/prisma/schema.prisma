@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  books Book[]
+
+  normalComments Comments[] @relation("normal-comment-flow")
+  replyComments  Comments[] @relation("reply-comment-flow")
+
+  receivedNotifications notifications[] @relation("notification-to-user")
+  sentNotifications     notifications[] @relation("notification-from-user")
+
+  @@index([id])
+}
+
+model Book {
+  id          Int      @id @default(autoincrement())
+  title       String   @unique
+  authorId    Int      
+  author      User    @relation(fields :[authorId],references:[id])
+  description String?
+  price       Float
+  stock       Int      @default(0)
+  thumbnailId Int      @unique
+
+  comment Comments[]
+  notification  notifications[]
+  thumbnails  Thumbnails @relation(fields:[thumbnailId],references:[id], onDelete: Cascade) 
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+
+  @@index([id])
+  @@index([authorId])
+
+}
+
+model Thumbnails {
+  id  Int  @id @default(autoincrement())
+  thumbnailPath  String   
+  book  Book?
+}
+
+model Comments{
+  id  Int @id  @default(autoincrement())
+
+  text  String
+
+  bookId Int
+  book  Book @relation(fields:[bookId],references:[id], onDelete: Cascade)
+
+  userId  Int
+  user  User @relation("normal-comment-flow",fields:[userId],references:[id])
+
+  replyUserId  Int?
+  replyUser  User? @relation("reply-comment-flow",fields:[replyUserId],references:[id])
+
+  // id of the comment this one replies to (null for a normal comment)
+  replyCommentId  Int?
+  replyComment    Comments?  @relation("comment-replies", fields:[replyCommentId], references:[id], onDelete: Cascade)
+  replies         Comments[] @relation("comment-replies")
+
+}
+
+model notifications{
+  id   Int  @id   @default(autoincrement())
+  notification  String
+  userId  Int 
+  user    User   @relation("notification-to-user",fields:[userId],references: [id]) 
+  fromUserId  Int?
+  fromUser    User?   @relation("notification-from-user",fields:[fromUserId],references: [id])
+  bookId  Int
+  book    Book  @relation(fields:[bookId],references:[id])
+}

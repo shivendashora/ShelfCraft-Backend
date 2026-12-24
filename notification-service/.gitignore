@@ -1,0 +1,11 @@
+node_modules/
+
+# Environment variables: never commit secrets (commit .env.example instead)
+.env
+.env.*
+!.env.example
+
+# Prisma generated client
+generated/
+
+*.log

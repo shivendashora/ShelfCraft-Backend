@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Environment variables: never commit secrets (commit .env.example instead)
+.env
+.env.*
+!.env.example
+
+# Prisma generated client
+generated/
+
+# Logs
+log.txt
+*.log
+npm-debug.log*
+
+# User-uploaded files (keep the folder, not the uploads)
+uploads/*
+!uploads/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,9 @@
+node_modules
+.env
+.env.*
+log.txt
+*.log
+generated
+uploads
+.git
+notification-service
