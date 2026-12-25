@@ -1,5 +1,3 @@
-
-// Seed settings come from .env (see .env.example); the fallbacks are the defaults
 const baseUrl = process.env.OPEN_LIBRARY_URL || "https://openlibrary.org";
 const coversUrl = process.env.OPEN_LIBRARY_COVERS_URL || "https://covers.openlibrary.org";
 const searchQuery = process.env.SEED_SEARCH_QUERY || "programming";
@@ -7,6 +5,10 @@ const bookLimit = Number(process.env.SEED_BOOK_LIMIT) || 20;
 const bookStock = Number(process.env.SEED_BOOK_STOCK) || 10;
 const bookPrice = Number(process.env.SEED_BOOK_PRICE) || 299;
 const authorEmailDomain = process.env.SEED_AUTHOR_EMAIL_DOMAIN || "authors.example.invalid";
+const fs = require("fs/promises");
+const path = require("path");
+
+const uploadsDir = path.join(__dirname, "..", "uploads");
 
 const { prisma } = require("../lib/prisma");
 const { hashPassword } = require("../helpers/authHelper")
@@ -14,7 +16,24 @@ const { hashPassword } = require("../helpers/authHelper")
 async function fetchCoverImage(coverId) {
     if (!coverId) return null;
 
-    return `${coversUrl}/b/id/${coverId}-L.jpg`;
+    const fileName = `${coverId}-L.jpg`;
+    const filePath = path.join(uploadsDir, fileName);
+    const urlPath = `/uploads/${fileName}`;
+
+    try {
+        const saved = await fs.stat(filePath).catch(() => null);
+        if (saved?.size > 0) return urlPath;
+        const response = await fetch(`${coversUrl}/b/id/${fileName}`);
+        if (!response.ok) throw new Error(`cover request failed with ${response.status}`);
+
+        const image = Buffer.from(await response.arrayBuffer());
+        await fs.mkdir(uploadsDir, { recursive: true });
+        await fs.writeFile(filePath, image);
+        return urlPath;
+    } catch (error) {
+        console.log(`Cover ${coverId} failed:`, error.message);
+        return null;
+    }
 }
 
 async function fetchDescriptionData(bookKey) {
