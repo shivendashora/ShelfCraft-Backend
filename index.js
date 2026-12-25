@@ -6,7 +6,8 @@ const { commentRoute } = require("./routes/comment-route/comment-route");
 const { notificationRoute } = require("./routes/notification-route/notifications");
 const path = require("path")
 const cors = require("cors");
-const {prisma} = require("./lib/prisma")
+const {prisma} = require("./lib/prisma");
+const { seedDb } = require("./seed/seedScript");
 const port = Number(process.env.PORT) || 8000
 
 
@@ -41,6 +42,7 @@ app.get("/health", (req, res) => {
 
 let server;
 const start = async () => {
+    await seedDb();
     server = app.listen(port, (err) => {
         if (err) {
             console.log(err);
@@ -51,7 +53,7 @@ const start = async () => {
     })
 }
 
-start().catch((err)=>{
+start().catch(async(err)=>{
     console.log(err);
 })
 

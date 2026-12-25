@@ -28,6 +28,14 @@ services:
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
       REDIS_HOST: ${REDIS_HOST:-127.0.0.1}
       REDIS_PORT: ${REDIS_PORT:-6379}
+      SEED_AUTHOR_PASSWORD: ${SEED_AUTHOR_PASSWORD:?set SEED_AUTHOR_PASSWORD in .env}
+      OPEN_LIBRARY_URL: ${OPEN_LIBRARY_URL:-}
+      OPEN_LIBRARY_COVERS_URL: ${OPEN_LIBRARY_COVERS_URL:-}
+      SEED_SEARCH_QUERY: ${SEED_SEARCH_QUERY:-}
+      SEED_BOOK_LIMIT: ${SEED_BOOK_LIMIT:-}
+      SEED_BOOK_STOCK: ${SEED_BOOK_STOCK:-}
+      SEED_BOOK_PRICE: ${SEED_BOOK_PRICE:-}
+      SEED_AUTHOR_EMAIL_DOMAIN: ${SEED_AUTHOR_EMAIL_DOMAIN:-}
     # Apply pending Prisma migrations, then start the server
     command: sh -c "npx prisma migrate deploy && npm start"
     volumes:

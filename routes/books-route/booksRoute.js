@@ -1,6 +1,7 @@
 const router = require("express").Router();
 const { prisma } = require("../../lib/prisma");
 const { isAuthenticated,upload } = require("../../middlewares/commonMiddleWare");
+const { redis } = require("ioredis");
 
 
 //fetching books data from db (public: anyone can browse)
@@ -23,8 +24,10 @@ router.get("/books/getListedBooks", async (req, res) => {
                 id: true,
                 title: true,
                 price: true,
+                description: true,
+                stock: true,
                 author: {
-                    select: { id: true, name: true } // never send password/email publicly
+                    select: { id: true, name: true }
                 },
                 thumbnails:{
                     select:{
@@ -41,7 +44,9 @@ router.get("/books/getListedBooks", async (req, res) => {
             const storedPath = thumbnails?.thumbnailPath;
             let thumbnailPath = null;
 
-            if (storedPath) {
+            if (storedPath?.startsWith("http")) {
+                thumbnailPath = storedPath; // seeded books already have a full image url
+            } else if (storedPath) {
                 // normalise Windows backslashes and make sure it starts with a single "/"
                 const urlPath = "/" + storedPath.replace(/\\/g, "/").replace(/^\/+/, "");
                 thumbnailPath = serverUrl + encodeURI(urlPath);
