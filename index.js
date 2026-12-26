@@ -20,8 +20,6 @@ app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173" }));
 app.use(express.json()) // Implemented to handle json data
 app.use(express.urlencoded({ extended: false }))
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
-
-console.log(__dirname);
 app.use(booksRoute);
 app.use(authRoute);
 app.use("/orders",orderRoute);
