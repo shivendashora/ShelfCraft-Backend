@@ -7,6 +7,7 @@ const bookLimit = Number(process.env.SEED_BOOK_LIMIT) || 20;
 const bookStock = Number(process.env.SEED_BOOK_STOCK) || 10;
 const bookPrice = Number(process.env.SEED_BOOK_PRICE) || 299;
 const authorEmailDomain = process.env.SEED_AUTHOR_EMAIL_DOMAIN || "authors.example.invalid";
+const authorUpiId = process.env.SEED_AUTHOR_UPI_ID || "success@upi";
 
 const { prisma } = require("../lib/prisma");
 const { hashPassword } = require("../helpers/authHelper")
@@ -69,7 +70,8 @@ async function addAuthor(authorNames) {
         create: {
             name: authorName,
             email: email,
-            password: hashedPassword
+            password: hashedPassword,
+            upiId: authorUpiId
         }
     });
 
@@ -105,6 +107,12 @@ async function seedDb() {
     console.log("Seeding data...");
 
     try {
+        // authors seeded before upiId existed
+        await prisma.user.updateMany({
+            where: { email: { endsWith: `@${authorEmailDomain}` }, upiId: null },
+            data: { upiId: authorUpiId }
+        });
+
         const booksSeedData = await fetchBooksData();
 
         for (const book of booksSeedData) {

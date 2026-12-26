@@ -8,6 +8,7 @@ const path = require("path")
 const cors = require("cors");
 const {prisma} = require("./lib/prisma");
 const { seedDb } = require("./seed/seedScript");
+const { orderRoute } = require("./routes/order-route/handleOrder");
 const port = Number(process.env.PORT) || 8000
 
 
@@ -23,6 +24,7 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 console.log(__dirname);
 app.use(booksRoute);
 app.use(authRoute);
+app.use("/orders",orderRoute);
 app.use("/comment", commentRoute);
 app.use(notificationRoute);
 

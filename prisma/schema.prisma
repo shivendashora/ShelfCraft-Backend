@@ -17,9 +17,13 @@ model User {
   name      String
   email     String   @unique
   password  String
+  // where this user's book sales are paid out (null until they add it)
+  upiId     String?
   createdAt DateTime @default(now())
 
   books Book[]
+
+  orders Orders[]
 
   normalComments Comments[] @relation("normal-comment-flow")
   replyComments  Comments[] @relation("reply-comment-flow")
@@ -42,6 +46,7 @@ model Book {
 
   comment Comments[]
   notification  notifications[]
+  Orders    Orders[]
   thumbnails  Thumbnails @relation(fields:[thumbnailId],references:[id], onDelete: Cascade) 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -90,6 +95,30 @@ model notifications{
   book    Book  @relation(fields:[bookId],references:[id])
   createdAt   DateTime @default(now())
   isSeen  Boolean     @default(false)
+}
 
+model Orders {
+  id                  Int       @id @default(autoincrement())
 
+  bookId              Int
+  book                Book      @relation(fields: [bookId], references: [id])
+
+  userId              Int
+  user                User      @relation(fields: [userId], references: [id])
+
+  quantity            Int       @default(1)
+  amount              Decimal   @db.Decimal(12, 2)
+  status              String    @default("PENDING")
+
+  cashFreeOrderId     String
+  cf_order_id         String?
+  payment_session_id  String?
+  expires_at          DateTime?
+
+  sellerAmount        Decimal?  @db.Decimal(12, 2)
+  payoutStatus        String    @default("NOT_SENT")
+
+  createdAt           DateTime  @default(now())
+
+  @@unique([cashFreeOrderId, bookId])
 }

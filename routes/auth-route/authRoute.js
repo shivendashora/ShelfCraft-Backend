@@ -1,12 +1,12 @@
 const router = require("express").Router()
 const { generateToken, hashPassword, verifyPassword, decodeToken } = require("../../helpers/authHelper");
 const { prisma } = require("../../lib/prisma");
-const { upload } = require("../../middlewares/commonMiddleWare");
+const { isAuthenticated, upload } = require("../../middlewares/commonMiddleWare");
 
 //user sign up route 
 // upload.none() parses multipart/form-data (FormData) with text fields only
 router.post("/auth/sign-up", upload.none(), async (req, res) => {
-    console.log("User to be added..", req.body?.email); // never log the password
+    console.log("User to be added..", req.body?.email); 
 
     try {
 
@@ -135,6 +135,35 @@ router.post("/auth/refresh", async (req, res) => {
         console.log(e);
         return res.status(500).json({
             "message": "Could not access server"
+        })
+    }
+})
+
+// saves the UPI ID that the signed-in user's book sales are paid out to
+router.put("/auth/upi", isAuthenticated, async (req, res) => {
+    const upiId = String(req.body?.upiId ?? "").trim();
+
+    if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z0-9]{2,}$/.test(upiId)) {
+        return res.status(400).json({
+            "message": "A valid UPI ID is required, e.g. name@bank"
+        })
+    }
+
+    try {
+        await prisma.user.update({
+            where: { id: req.user.id },
+            data: { upiId }
+        })
+
+        return res.json({
+            "message": "UPI ID saved",
+            "upiId": upiId
+        })
+    }
+    catch (e) {
+        console.log(e);
+        return res.status(500).json({
+            "message": "Could not save UPI ID"
         })
     }
 })
